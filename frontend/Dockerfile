@@ -27,6 +27,11 @@ LABEL org.opencontainers.image.title="nexora-frontend" \
       org.opencontainers.image.description="Nexora storefront and admin dashboard (React SPA)" \
       org.opencontainers.image.licenses="MIT"
 
+# The base image can lag behind Alpine's security fixes (e.g. CVE-2026-111497 in brotli-libs), which fails
+# the CI vulnerability gate. Upgrading the OS packages picks up the patched versions.
+USER root
+RUN apk upgrade --no-cache
+
 COPY nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 

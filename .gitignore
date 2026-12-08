@@ -1,6 +1,8 @@
-# Secrets: never commit real environment files
+# Secrets: never commit real environment files. The template has only placeholders and must be committed:
+# scripts/init-env.sh and CI build .env from it.
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.p12
