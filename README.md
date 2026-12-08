@@ -5,13 +5,13 @@ Spring Boot REST API, with Stripe Checkout (test mode), MySQL, Docker and a secu
 
 ![Nexora storefront](docs/images/storefront-home.jpg)
 
-| Admin overview | Analytics | Security monitoring |
-| --- | --- | --- |
-| ![Admin overview](docs/images/admin-overview.jpg) | ![Analytics](docs/images/admin-analytics.jpg) | ![Security](docs/images/admin-security.jpg) |
-
-| Catalogue | Product | Dark mode | Mobile |
+| Catalogue | Product | Cart | Mobile |
 | --- | --- | --- | --- |
-| ![Catalogue](docs/images/storefront-catalogue.jpg) | ![Product](docs/images/storefront-product.jpg) | ![Dark mode](docs/images/admin-overview-dark.jpg) | ![Mobile](docs/images/storefront-mobile.jpg) |
+| ![Catalogue with category filters and quick add](docs/images/storefront-catalogue.jpg) | ![Product page with image gallery and zoom](docs/images/storefront-product.jpg) | ![Cart drawer with free-shipping progress](docs/images/storefront-cart.jpg) | ![Catalogue on a phone](docs/images/storefront-mobile.jpg) |
+
+| Admin overview | Analytics | Security monitoring | Dark mode |
+| --- | --- | --- | --- |
+| ![Admin overview](docs/images/admin-overview.jpg) | ![Analytics](docs/images/admin-analytics.jpg) | ![Security monitoring](docs/images/admin-security.jpg) | ![Admin overview in dark mode](docs/images/admin-overview-dark.jpg) |
 
 > Nexora is a portfolio project and demo store. Payments run in **Stripe test mode** only, and the
 > dev profile fills the store with synthetic products, customers and orders.
