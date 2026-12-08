@@ -1,6 +1,7 @@
-# Contributing to Nexora
+# Development guide
 
-Thanks for helping. This guide covers setup, conventions and the checks a change must pass.
+How Nexora is developed: setup, workflow, the checks a change must pass, and the code conventions.
+Nexora is a personal portfolio project and does not accept outside contributions.
 
 ## Setup
 
@@ -11,15 +12,15 @@ Requirements: JDK 21 or newer, Node 22 or newer (CI uses 24), Docker.
 ```
 
 For a faster loop, run only MySQL and Mailpit in Docker, and run the API (`./mvnw spring-boot:run`) and
-Vite (`npm run dev`) on your machine. See the README's *Local development* section.
+Vite (`npm run dev`) on your machine. See [Local development](../README.md#local-development) in the README.
 
 ## Workflow
 
 1. Branch from `main`: `feat/...`, `fix/...`, `docs/...` or `chore/...`.
-2. Keep each pull request to one change, with tests.
+2. Keep each change small and focused, with tests.
 3. Write commit messages in the imperative mood ("Add coupon expiry check"). Conventional prefixes are
    welcome (`feat:`, `fix:`, `docs:`).
-4. Open a pull request. CI must be green, and one review is required.
+4. Open a pull request and merge it once CI is green.
 
 ## Checks to run before pushing
 
@@ -68,8 +69,4 @@ cd frontend && npm run e2e
 
 ## Security issues
 
-Do not open public issues for vulnerabilities. See [SECURITY.md](SECURITY.md).
-
-## License
-
-By contributing you agree that your contributions are licensed under the [MIT License](LICENSE).
+To report a vulnerability, see [SECURITY.md](../SECURITY.md).

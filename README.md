@@ -193,7 +193,7 @@ only runs when a person starts it and a reviewer approves it.
 | [docs/api/API.md](docs/api/API.md) | REST endpoints, authentication, errors |
 | [SECURITY.md](SECURITY.md) | Security controls, threat model, reporting vulnerabilities |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Running in production on AWS, with cost estimates |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Workflow, conventions and checks |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | Setup, workflow, conventions and checks |
 
 ## License
 
