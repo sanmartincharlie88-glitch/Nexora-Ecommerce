@@ -1,0 +1,34 @@
+# Secrets: never commit real environment files
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+
+# Backend (Maven)
+backend/target/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Node / Vite / Playwright)
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+frontend/playwright/.cache/
+*.tsbuildinfo
+
+# Local uploads and data
+uploads/
+data/
+
+# Editors and OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+.DS_Store
+Thumbs.db
+*.log

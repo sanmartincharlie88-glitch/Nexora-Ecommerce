@@ -1,0 +1,145 @@
+# Nexora: full local stack.
+#
+#   cp .env.example .env   (or: ./scripts/init-env.sh, which also generates strong secrets)
+#   docker compose up --build
+#
+#   Store + admin  http://localhost:8080
+#   Mailpit (dev inbox for verification / reset e-mails)  http://localhost:8025
+#
+# Only the edge proxy and Mailpit publish ports, and both bind to 127.0.0.1. MySQL lives on an internal
+# network with no route to the outside and no published port. Every application container runs as a
+# non-root user with a read-only root filesystem, no Linux capabilities and no-new-privileges.
+
+name: nexora
+
+x-hardened: &hardened
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  mysql:
+    image: mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+    environment:
+      MYSQL_DATABASE: nexora
+      MYSQL_USER: nexora
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env (see .env.example)}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env (see .env.example)}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks: [data]
+    healthcheck:
+      # Succeeds once the real server accepts TCP connections (not the temporary init server).
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  backend:
+    <<: *hardened
+    build:
+      context: ./backend
+    image: nexora-backend:local
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      # dev = demo data seeder + API docs. Use prod for anything reachable by other people.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      DB_URL: jdbc:mysql://mysql:3306/nexora?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      DB_USERNAME: nexora
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      FRONTEND_URL: ${PUBLIC_URL:-http://localhost:8080}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-${PUBLIC_URL:-http://localhost:8080}}
+      REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-true}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-false}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      MAIL_ENABLED: ${MAIL_ENABLED:-true}
+      MAIL_FROM: ${MAIL_FROM:-Nexora <no-reply@nexora.local>}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_AUTH: ${SMTP_AUTH:-false}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:-}
+      SEED_CUSTOMER_EMAIL: ${SEED_CUSTOMER_EMAIL:-}
+      SEED_CUSTOMER_PASSWORD: ${SEED_CUSTOMER_PASSWORD:-}
+    volumes:
+      - uploads:/data/uploads
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    # data: reach MySQL. app: reach the proxy, Mailpit and, for payments, Stripe's API.
+    networks: [data, app]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/actuator/health/readiness > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 120s
+
+  frontend:
+    <<: *hardened
+    build:
+      context: ./frontend
+    image: nexora-frontend:local
+    tmpfs:
+      - /tmp:size=16m
+    networks: [app]
+
+  proxy:
+    <<: *hardened
+    build:
+      context: ./infrastructure/nginx
+    image: nexora-proxy:local
+    depends_on:
+      backend:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+    ports:
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}:8080"
+    tmpfs:
+      - /tmp:size=32m
+    networks: [app]
+
+  mailpit:
+    # Development SMTP catcher: nothing leaves your machine. Remove it and set SMTP_* for real e-mail.
+    image: axllent/mailpit:v1.28@sha256:c6cf0b06eb516a0b80a8a5251f945c131e6beb8396112964404f62856487f5bd
+    <<: *hardened
+    user: "65534:65534"
+    environment:
+      MP_MAX_MESSAGES: 500
+      MP_SMTP_AUTH_ACCEPT_ANY: "true"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "true"
+    tmpfs:
+      - /tmp:size=64m
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    networks: [app]
+
+networks:
+  data:
+    internal: true
+  app: {}
+
+volumes:
+  mysql-data:
+  uploads:

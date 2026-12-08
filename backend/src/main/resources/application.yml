@@ -1,0 +1,135 @@
+# Nexora API — base configuration. Secrets come ONLY from environment variables / AWS Secrets Manager.
+spring:
+  application:
+    name: nexora-api
+  threads:
+    virtual:
+      enabled: true
+  jackson:
+    deserialization:
+      # Jackson 3 rejects absent primitive fields by default; optional booleans in requests default to false.
+      fail-on-null-for-primitives: false
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/nexora?useUnicode=true&characterEncoding=UTF-8&connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${DB_USERNAME:nexora}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:15}
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none # schema is owned by Flyway migrations
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+        default_batch_fetch_size: 50
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORT:1025}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${SMTP_STARTTLS:false}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+  shutdown: graceful
+  compression:
+    enabled: true
+    mime-types: application/json,application/problem+json,text/csv
+  error:
+    include-stacktrace: never
+    include-message: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+      roles: ADMIN
+      probes:
+        enabled: true
+  health:
+    mail:
+      enabled: false
+  info:
+    env:
+      enabled: true
+  metrics:
+    tags:
+      application: nexora-api
+
+info:
+  app:
+    name: Nexora
+    slogan: Commerce, reimagined.
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
+    path: /swagger-ui.html
+  default-produces-media-type: application/json
+
+logging:
+  level:
+    root: INFO
+    com.nexora: INFO
+    org.hibernate.SQL: WARN
+
+nexora:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  security:
+    jwt-secret: ${JWT_SECRET:}
+    access-token-ttl: ${ACCESS_TOKEN_TTL:15m}
+    refresh-token-ttl: ${REFRESH_TOKEN_TTL:7d}
+    refresh-cookie-secure: ${REFRESH_COOKIE_SECURE:true}
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+    require-verified-email-for-checkout: ${REQUIRE_VERIFIED_EMAIL:true}
+    rate-limit:
+      enabled: ${RATE_LIMIT_ENABLED:true}
+      auth-per-minute: ${RATE_LIMIT_AUTH_PER_MINUTE:10}
+      refresh-per-minute: ${RATE_LIMIT_REFRESH_PER_MINUTE:30}
+      api-per-minute: ${RATE_LIMIT_API_PER_MINUTE:300}
+  payments:
+    stripe-secret-key: ${STRIPE_SECRET_KEY:}
+    stripe-webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    stripe-api-base: ${STRIPE_API_BASE:}
+    currency: ${CURRENCY:usd}
+  storage:
+    type: ${STORAGE_TYPE:local}
+    local-directory: ${UPLOAD_DIR:${user.home}/.nexora/uploads}
+    s3-bucket: ${S3_BUCKET:}
+    s3-region: ${AWS_REGION:us-east-1}
+    s3-public-base-url: ${S3_PUBLIC_BASE_URL:}
+  mail:
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:Nexora <no-reply@nexora.local>}
+  orders:
+    pending-expiry: ${ORDER_PENDING_EXPIRY:35m}
+    free-shipping-threshold: ${FREE_SHIPPING_THRESHOLD:75.00}
+  seed:
+    admin-email: ${SEED_ADMIN_EMAIL:}
+    admin-password: ${SEED_ADMIN_PASSWORD:}
+    customer-email: ${SEED_CUSTOMER_EMAIL:}
+    customer-password: ${SEED_CUSTOMER_PASSWORD:}

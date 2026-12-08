@@ -1,0 +1,10 @@
+# Development profile: enables API docs and the demo-data seeder. Never activate in production.
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:true}
+
+logging:
+  level:
+    com.nexora: DEBUG

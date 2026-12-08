@@ -1,0 +1,9 @@
+# Only the wrapper, pom and sources are needed to build the image.
+target/
+.idea/
+.vscode/
+*.iml
+*.log
+.env
+.env.*
+**/.DS_Store

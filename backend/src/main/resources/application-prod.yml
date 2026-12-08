@@ -1,0 +1,15 @@
+# Production profile: JSON (ECS) structured logs for CloudWatch, docs off, secure cookies enforced.
+logging:
+  structured:
+    format:
+      console: ecs
+
+nexora:
+  security:
+    refresh-cookie-secure: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

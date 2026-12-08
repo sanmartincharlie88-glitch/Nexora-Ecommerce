@@ -1,0 +1,33 @@
+# Weekly update pull requests. Every action, base image and dependency is pinned, so updates only ever
+# arrive through these reviewed PRs, and CI (tests, Trivy, CodeQL) runs on each one.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    groups:
+      actions: { patterns: ["*"] }
+
+  - package-ecosystem: maven
+    directory: /backend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 10
+    groups:
+      spring: { patterns: ["org.springframework*"] }
+      testing: { patterns: ["org.testcontainers*", "org.junit*", "org.mockito*"] }
+
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 10
+    groups:
+      react: { patterns: ["react", "react-dom", "@types/react*", "react-router"] }
+      tooling: { patterns: ["eslint*", "@eslint/*", "typescript*", "vite", "vitest", "@vitejs/*", "@vitest/*"] }
+
+  - package-ecosystem: docker
+    directories: [/backend, /frontend, /infrastructure/nginx, /infrastructure/aws/proxy]
+    schedule: { interval: weekly }
+
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly }
